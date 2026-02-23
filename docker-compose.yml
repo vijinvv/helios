@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      POSTGRES_USER: ${PG_USER:-helios}
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-helios_pwd}
+      POSTGRES_DB: ${PG_DBNAME:-helios}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  migrate-postgres:
+    build: .
+    command: ["migrate"]
+    environment:
+      DATABASE: postgres
+      CONN_STR: postgres://${PG_USER:-helios}:${PG_PASSWORD:-helios_pwd}@postgres:5432/${PG_DBNAME:-helios}
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
